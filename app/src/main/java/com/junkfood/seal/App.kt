@@ -59,7 +59,6 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         MMKV.initialize(this)
-        YtDlpAutoUpdater.migratePreferences()
 
         startKoin {
             androidLogger()
@@ -83,6 +82,8 @@ class App : Application() {
                 else getPackageInfo(packageName, 0)
             }
         applicationScope = CoroutineScope(SupervisorJob())
+        // Must run after `context` is set: PreferenceUtil's initialisation needs it.
+        YtDlpAutoUpdater.migratePreferences()
         DynamicColors.applyToActivitiesIfAvailable(this)
 
         clipboard = getSystemService()!!
@@ -101,15 +102,20 @@ class App : Application() {
                     FileUtil.writeContentToFile(it, getCookiesFile())
                 }
                 UpdateUtil.deleteOutdatedApk()
-                try {
-                    YtDlpAutoUpdater.updateOnAppStart()
-                } finally {
-                    YtDlpAutoUpdater.onStartupUpdateFinished()
-                }
             } catch (th: Throwable) {
                 withContext(Dispatchers.Main) { startCrashReportActivity(th) }
             } finally {
                 YtDlpAutoUpdater.onEngineInitialized()
+            }
+        }
+
+        // Automatic yt-dlp update: separate supervised coroutine, can never crash the app.
+        applicationScope.launch(Dispatchers.IO) {
+            try {
+                YtDlpAutoUpdater.updateOnAppStart()
+            } catch (t: Throwable) {
+                android.util.Log.w("App", "yt-dlp auto-update failed", t)
+            } finally {
                 YtDlpAutoUpdater.onStartupUpdateFinished()
             }
         }

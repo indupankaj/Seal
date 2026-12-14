@@ -54,6 +54,14 @@ object YtDlpAutoUpdater {
 
     /** Force auto-update ON and the nightly channel ONCE when upgrading from Videa 1.0. */
     fun migratePreferences() {
+        try {
+            doMigratePreferences()
+        } catch (t: Throwable) {
+            Log.w(TAG, "preference migration failed", t)
+        }
+    }
+
+    private fun doMigratePreferences() {
         if (!PreferenceUtil.containsKey(MIGRATION_KEY)) {
             YT_DLP_AUTO_UPDATE.updateBoolean(true)
             YT_DLP_UPDATE_CHANNEL.updateInt(YT_DLP_NIGHTLY)
@@ -73,15 +81,22 @@ object YtDlpAutoUpdater {
      * was never updated or the configured interval has passed.
      */
     suspend fun updateOnAppStart() {
-        initDone.await()
-        if (!YT_DLP_AUTO_UPDATE.getBoolean()) return
-        val neverUpdated = YT_DLP_VERSION.getString().isEmpty()
-        val due =
-            System.currentTimeMillis() >=
-                YT_DLP_UPDATE_TIME.getLong() + YT_DLP_UPDATE_INTERVAL.getLong()
-        if (!neverUpdated && !due) return
-        if (!PreferenceUtil.isNetworkAvailableForDownload()) return
-        runUpdate(showToast = true)
+        try {
+            initDone.await()
+            if (!YT_DLP_AUTO_UPDATE.getBoolean()) return
+            val neverUpdated = YT_DLP_VERSION.getString().isEmpty()
+            val due =
+                System.currentTimeMillis() >=
+                    YT_DLP_UPDATE_TIME.getLong() + YT_DLP_UPDATE_INTERVAL.getLong()
+            if (!neverUpdated && !due) return
+            if (!PreferenceUtil.isNetworkAvailableForDownload()) return
+            runUpdate(showToast = true)
+        } catch (c: kotlinx.coroutines.CancellationException) {
+            throw c
+        } catch (t: Throwable) {
+            // The automatic update must never be able to crash the app.
+            Log.w(TAG, "startup yt-dlp update failed", t)
+        }
     }
 
     /** Waits (bounded) for the startup update so the first fetch uses the fresh yt-dlp. */
