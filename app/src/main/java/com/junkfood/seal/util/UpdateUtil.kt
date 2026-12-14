@@ -86,10 +86,9 @@ object UpdateUtil {
         }
 
     fun checkForUpdate(context: Context = App.context): Release? {
-        val currentVersion = context.getCurrentVersion()
-        val latestRelease = getLatestRelease()
-        val latestVersion = latestRelease.name.toVersion()
-        return if (currentVersion < latestVersion) latestRelease else null
+        // Videa: the upstream Seal release check is disabled (it would offer the original Seal
+        // app, not Videa). No network request is made here.
+        return null
     }
 
     private fun Context.getCurrentVersion(): Version =

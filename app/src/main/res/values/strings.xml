@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name" translatable="false">Seal</string>
+    <string name="app_name" translatable="false">Videa</string>
     <string name="video_directory">Video folder</string>
     <string name="extract_audio">Save as audio</string>
     <string name="create_thumbnail">Save thumbnail</string>
@@ -67,7 +67,7 @@
     <string name="settings_before_download">Configure before download</string>
     <string name="settings_before_download_desc">Configure preferences before downloading</string>
     <string name="settings_before_download_text">Adjust this download</string>
-    <string name="error_copied">Error report copied to clipboard</string>
+    <string name="error_copied">Error log copied</string>
     <string name="thumbnail">Thumbnail</string>
     <string name="paste">Paste</string>
     <string name="yt_dlp_docs">Yt-dlp usage references</string>
@@ -133,7 +133,7 @@
     <string name="permission_issue_desc">Directories outside Download/ and Documents/ are not supported</string>
     <string name="battery_configuration">Battery configuration</string>
     <string name="battery_configuration_desc">Ignore battery optimization for this app to download in the background</string>
-    <string name="service_title">Seal is downloading…</string>
+    <string name="service_title">Videa is downloading…</string>
     <string name="unknown_error">Unknown error</string>
     <string name="translate">Translate</string>
     <string name="translate_desc">Help translate this app on Hosted Weblate</string>
@@ -161,7 +161,7 @@
     <string name="restart">Restart</string>
     <string name="status_error">Error</string>
     <string name="copy_link">Copy link</string>
-    <string name="copy_error_report">Copy report</string>
+    <string name="copy_error_report">Copy error log</string>
     <string name="video_resolution">Video resolution</string>
     <string name="video_file_size">Video file size</string>
     <string name="export_to_clipboard">Export to clipboard</string>

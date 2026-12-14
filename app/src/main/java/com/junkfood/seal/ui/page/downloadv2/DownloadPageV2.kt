@@ -222,7 +222,7 @@ fun DownloadPageV2(
             UiAction.Resume -> downloader.restart(task)
             is UiAction.CopyErrorReport -> {
                 clipboardManager.setText(
-                    AnnotatedString(getErrorReport(action.throwable, task.url))
+                    AnnotatedString(getErrorReport(action.throwable, task.url, task))
                 )
                 context.makeToast(R.string.error_copied)
             }

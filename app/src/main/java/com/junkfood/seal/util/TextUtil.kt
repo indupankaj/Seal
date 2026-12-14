@@ -10,6 +10,7 @@ import com.junkfood.seal.App
 import com.junkfood.seal.App.Companion.applicationScope
 import com.junkfood.seal.App.Companion.context
 import com.junkfood.seal.R
+import com.junkfood.seal.download.Task
 import java.util.regex.Pattern
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
@@ -106,8 +107,32 @@ fun Number?.toBitrateText(): String {
     }
 }
 
-fun getErrorReport(th: Throwable, url: String): String =
-    App.getVersionReport() + "\nURL: ${url}\n${th.message}"
+/**
+ * Builds the full, copyable error log: app/device/yt-dlp info, the URL, the selected download
+ * options (if known) and the complete error output + stack trace. It is only ever placed on the
+ * local clipboard; nothing is uploaded.
+ */
+fun getErrorReport(th: Throwable, url: String, task: Task? = null): String = buildString {
+    append(App.getVersionReport())
+    append("URL: ${url}\n")
+    task?.let {
+        val p = it.preferences
+        append("Task type: ${it.type}\n")
+        append(
+            "Options: extractAudio=${p.extractAudio}, videoFormat=${p.videoFormat}, " +
+                "videoResolution=${p.videoResolution}, audioFormat=${p.audioFormat}, " +
+                "audioQuality=${p.audioQuality}, formatId='${p.formatIdString}', " +
+                "formatSorting=${p.formatSorting} ('${p.sortingFields}'), " +
+                "mergeToMkv=${p.mergeToMkv}, downloadPlaylist=${p.downloadPlaylist}, " +
+                "subtitle=${p.downloadSubtitle}, cookies=${p.cookies}, proxy=${p.proxy}, " +
+                "rateLimit=${p.rateLimit}, aria2c=${p.aria2c}, " +
+                "concurrentFragments=${p.concurrentFragments}, forceIpv4=${p.forceIpv4}, " +
+                "outputTemplate='${p.outputTemplate}'\n"
+        )
+    }
+    append("\n--- Error ---\n")
+    append(th.stackTraceToString())
+}
 
 @Deprecated(
     "Use findURLsFromString instead",

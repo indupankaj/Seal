@@ -307,11 +307,8 @@ object PreferenceUtil {
         CELLULAR_DOWNLOAD.getBoolean() || !App.connectivityManager.isActiveNetworkMetered
 
     fun isAutoUpdateEnabled(): Boolean {
-        return when {
-            isFDroidBuild() -> false
-            isDebugBuild() -> false
-            else -> AUTO_UPDATE.getBoolean()
-        }
+        // Videa: in-app update checks against upstream Seal releases are disabled.
+        return false
     }
 
     @DeprecatedSinceApi(api = 33)

@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.platform.ClipboardManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
+import com.junkfood.seal.App
 import com.junkfood.seal.App.Companion.applicationScope
 import com.junkfood.seal.App.Companion.context
 import com.junkfood.seal.App.Companion.startService
@@ -120,7 +121,9 @@ object Downloader {
         }
 
         fun onCopyError(clipboardManager: ClipboardManager) {
-            clipboardManager.setText(AnnotatedString(currentLine))
+            clipboardManager.setText(
+                AnnotatedString(App.getVersionReport() + "URL: $url\n\n--- Log ---\n" + output)
+            )
             ToastUtil.makeToast(R.string.error_copied)
         }
 
