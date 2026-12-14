@@ -32,6 +32,7 @@ import com.junkfood.seal.util.FileUtil.getExternalDownloadDirectory
 import com.junkfood.seal.util.FileUtil.getExternalPrivateDownloadDirectory
 import com.junkfood.seal.util.NotificationUtil
 import com.junkfood.seal.util.PreferenceUtil
+import com.junkfood.seal.util.YtDlpAutoUpdater
 import com.junkfood.seal.util.PreferenceUtil.getString
 import com.junkfood.seal.util.PreferenceUtil.updateString
 import com.junkfood.seal.util.SDCARD_URI
@@ -58,6 +59,7 @@ class App : Application() {
     override fun onCreate() {
         super.onCreate()
         MMKV.initialize(this)
+        YtDlpAutoUpdater.migratePreferences()
 
         startKoin {
             androidLogger()
@@ -88,15 +90,27 @@ class App : Application() {
 
         applicationScope.launch((Dispatchers.IO)) {
             try {
-                YoutubeDL.init(this@App)
+                try {
+                    YoutubeDL.init(this@App)
+                } finally {
+                    YtDlpAutoUpdater.onEngineInitialized()
+                }
                 FFmpeg.init(this@App)
                 Aria2c.init(this@App)
                 DownloadUtil.getCookiesContentFromDatabase().getOrNull()?.let {
                     FileUtil.writeContentToFile(it, getCookiesFile())
                 }
                 UpdateUtil.deleteOutdatedApk()
+                try {
+                    YtDlpAutoUpdater.updateOnAppStart()
+                } finally {
+                    YtDlpAutoUpdater.onStartupUpdateFinished()
+                }
             } catch (th: Throwable) {
                 withContext(Dispatchers.Main) { startCrashReportActivity(th) }
+            } finally {
+                YtDlpAutoUpdater.onEngineInitialized()
+                YtDlpAutoUpdater.onStartupUpdateFinished()
             }
         }
 
@@ -216,7 +230,7 @@ class App : Application() {
                 .append("Device model: ${Build.MANUFACTURER} ${Build.MODEL}\n")
                 .append("Device information: Android $release (API ${Build.VERSION.SDK_INT})\n")
                 .append("Supported ABIs: ${Build.SUPPORTED_ABIS.contentToString()}\n")
-                .append("Yt-dlp version: ${YT_DLP_VERSION.getString()}\n")
+                .append("Yt-dlp version: ${YtDlpAutoUpdater.currentVersion()}\n")
                 .toString()
         }
 

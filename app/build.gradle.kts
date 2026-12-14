@@ -47,10 +47,10 @@ android {
         applicationId = "com.indupankaj.videa"
         minSdk = 24
         targetSdk = 35
-        versionCode = 200_000_150
+        versionCode = 200_000_160
         check(versionCode == currentVersionCode)
 
-        versionName = baseVersionName
+        versionName = "1.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables { useSupportLibrary = true }
 

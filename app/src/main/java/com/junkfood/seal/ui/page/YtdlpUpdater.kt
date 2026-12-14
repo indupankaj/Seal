@@ -25,8 +25,8 @@ fun YtdlpUpdater() {
     LaunchedEffect(Unit) {
         if (downloaderState !is Downloader.State.Idle) return@LaunchedEffect
 
-        if (!YT_DLP_AUTO_UPDATE.getBoolean() && YT_DLP_VERSION.getString().isNotEmpty())
-            return@LaunchedEffect
+        // Videa: the startup update is handled by YtDlpAutoUpdater in App.onCreate.
+        return@LaunchedEffect
 
         if (!PreferenceUtil.isNetworkAvailableForDownload()) {
             return@LaunchedEffect

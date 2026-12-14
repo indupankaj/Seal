@@ -88,6 +88,14 @@ object DownloadUtil {
         playlistURL: String,
         downloadPreferences: DownloadPreferences = DownloadPreferences.createFromPreferences(),
     ): Result<YoutubeDLInfo> =
+        YtDlpAutoUpdater.withRetryAfterUpdate {
+            getPlaylistOrVideoInfoOnce(playlistURL, downloadPreferences)
+        }
+
+    private fun getPlaylistOrVideoInfoOnce(
+        playlistURL: String,
+        downloadPreferences: DownloadPreferences,
+    ): Result<YoutubeDLInfo> =
         YoutubeDL.runCatching {
             ToastUtil.makeToastSuspend(context.getString(R.string.fetching_playlist_info))
             val request = YoutubeDLRequest(playlistURL)
@@ -142,6 +150,16 @@ object DownloadUtil {
         playlistIndex: Int? = null,
         taskKey: String? = null,
         preferences: DownloadPreferences = DownloadPreferences.createFromPreferences(),
+    ): Result<VideoInfo> =
+        YtDlpAutoUpdater.withRetryAfterUpdate {
+            fetchVideoInfoFromUrlOnce(url, playlistIndex, taskKey, preferences)
+        }
+
+    private fun fetchVideoInfoFromUrlOnce(
+        url: String,
+        playlistIndex: Int?,
+        taskKey: String?,
+        preferences: DownloadPreferences,
     ): Result<VideoInfo> {
         with(preferences) {
             val request =
